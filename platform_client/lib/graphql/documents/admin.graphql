@@ -1,0 +1,317 @@
+query ChallengeBySlug($orgId: ID!, $slug: String!) {
+  challengeBySlug(orgId: $orgId, slug: $slug) {
+    ...ChallengeFields
+  }
+}
+
+query PublicChallengeBySlug($orgSlug: String!, $challengeSlug: String!) {
+  publicChallengeBySlug(orgSlug: $orgSlug, challengeSlug: $challengeSlug) {
+    ...ChallengeFields
+  }
+}
+
+query Rubric($orgId: ID!, $challengeId: ID!) {
+  rubric(orgId: $orgId, challengeId: $challengeId) {
+    id
+    orgId
+    challengeId
+    roundId
+    versionNumber
+    status
+    name
+    activatedAt
+    createdAt
+    criteria {
+      id
+      name
+      description
+      minimumScore
+      maxScore
+      precision
+      required
+      weight
+      sortOrder
+    }
+  }
+}
+
+query JudgeAssignments($orgId: ID!, $challengeId: ID!) {
+  judgeAssignments(orgId: $orgId, challengeId: $challengeId) {
+    id
+    orgId
+    challengeId
+    userId
+    submissionId
+    status
+    conflictStatus
+    conflictReason
+    createdAt
+  }
+}
+
+query MyJudgeAssignments($orgId: ID!, $challengeId: ID!) {
+  myJudgeAssignments(orgId: $orgId, challengeId: $challengeId) {
+    id
+    orgId
+    challengeId
+    userId
+    submissionId
+    status
+    conflictStatus
+    conflictReason
+    createdAt
+  }
+}
+
+query AuditLog($orgId: ID!, $after: String, $first: Int) {
+  auditLog(orgId: $orgId, after: $after, first: $first) {
+    edges {
+      cursor
+      node {
+        id
+        orgId
+        actorUserId
+        action
+        entityType
+        entityId
+        diff
+        createdAt
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+query PlatformAuditLog($after: String, $first: Int) {
+  platformAuditLog(after: $after, first: $first) {
+    edges {
+      cursor
+      node {
+        id
+        orgId
+        actorUserId
+        action
+        entityType
+        entityId
+        diff
+        createdAt
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+query MatchmakingPosts(
+  $orgId: ID!
+  $challengeId: ID!
+  $after: String
+  $first: Int
+  $activeOnly: Boolean
+) {
+  matchmakingPosts(
+    orgId: $orgId
+    challengeId: $challengeId
+    after: $after
+    first: $first
+    activeOnly: $activeOnly
+  ) {
+    edges {
+      cursor
+      node {
+        id
+        orgId
+        challengeId
+        authorId
+        teamId
+        kind
+        title
+        body
+        skills
+        openRoles
+        active
+        createdAt
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+query SubmissionAssets($orgId: ID!, $submissionId: ID!) {
+  submissionAssets(orgId: $orgId, submissionId: $submissionId) {
+    id
+    submissionId
+    status
+    sortOrder
+    secureUrl
+    publicId
+    width
+    height
+    errorMessage
+  }
+}
+
+query AllSupportTickets($after: String, $first: Int) {
+  allSupportTickets(after: $after, first: $first) {
+    edges {
+      cursor
+      node {
+        id
+        userId
+        type
+        title
+        description
+        status
+        internalNotes
+        createdAt
+        updatedAt
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+mutation DefineRubric(
+  $orgId: ID!
+  $challengeId: ID!
+  $roundId: ID
+  $name: String!
+  $criteria: [RubricCriterionInput!]!
+) {
+  defineRubric(
+    orgId: $orgId
+    challengeId: $challengeId
+    roundId: $roundId
+    name: $name
+    criteria: $criteria
+  ) {
+    id
+    status
+    versionNumber
+    name
+    criteria {
+      id
+      name
+      description
+      minimumScore
+      maxScore
+      precision
+      required
+      weight
+      sortOrder
+    }
+  }
+}
+
+mutation ActivateRubric($orgId: ID!, $rubricId: ID!, $reason: String) {
+  activateRubric(orgId: $orgId, rubricId: $rubricId, reason: $reason) {
+    id
+    status
+    versionNumber
+    activatedAt
+  }
+}
+
+mutation ReopenScorecard(
+  $orgId: ID!
+  $scorecardId: ID!
+  $expectedVersion: Int!
+  $reason: String!
+) {
+  reopenScorecard(
+    orgId: $orgId
+    scorecardId: $scorecardId
+    expectedVersion: $expectedVersion
+    reason: $reason
+  )
+}
+
+mutation AssignJudge(
+  $orgId: ID!
+  $challengeId: ID!
+  $judgeUserId: ID!
+  $submissionId: ID
+) {
+  assignJudge(
+    orgId: $orgId
+    challengeId: $challengeId
+    judgeUserId: $judgeUserId
+    submissionId: $submissionId
+  ) {
+    id
+    userId
+    submissionId
+    challengeId
+    status
+    conflictStatus
+  }
+}
+
+mutation PostMatchmakingListing(
+  $orgId: ID!
+  $challengeId: ID!
+  $kind: MatchmakingKind!
+  $title: String!
+  $body: String!
+  $skills: [String!]
+  $openRoles: [String!]
+  $teamId: ID
+) {
+  postMatchmakingListing(
+    orgId: $orgId
+    challengeId: $challengeId
+    kind: $kind
+    title: $title
+    body: $body
+    skills: $skills
+    openRoles: $openRoles
+    teamId: $teamId
+  ) {
+    id
+    kind
+    title
+    body
+    skills
+    openRoles
+    active
+    teamId
+    authorId
+    createdAt
+  }
+}
+
+mutation WithdrawMatchmakingListing($orgId: ID!, $postId: ID!) {
+  withdrawMatchmakingListing(orgId: $orgId, postId: $postId)
+}
+
+mutation RemoveSubmissionImage($orgId: ID!, $assetId: ID!) {
+  removeSubmissionImage(orgId: $orgId, assetId: $assetId)
+}
+
+mutation UpdateSupportTicketStatus(
+  $ticketId: ID!
+  $status: String!
+  $internalNotes: String
+) {
+  updateSupportTicketStatus(
+    ticketId: $ticketId
+    status: $status
+    internalNotes: $internalNotes
+  ) {
+    id
+    status
+    internalNotes
+    updatedAt
+  }
+}

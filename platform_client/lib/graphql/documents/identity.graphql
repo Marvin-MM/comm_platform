@@ -1,0 +1,241 @@
+query Me {
+  me {
+    id
+    email
+    displayName
+    bio
+    skills
+    avatarUrl
+    linkedInUrl
+    githubUrl
+    twitterUrl
+    emailVerified
+    isSuperadmin
+    # Masked hint for an email change awaiting confirmation (§10.8), and the deletion grace
+    # window (§20.3). Both drive banners the user has to be able to act on.
+    pendingEmailHint
+    accountDeletion {
+      pending
+      requestedAt
+      scheduledFor
+    }
+    createdAt
+  }
+}
+
+query MyMemberships {
+  myMemberships {
+    id
+    orgId
+    userId
+    role
+    status
+    version
+    joinedAt
+    leftAt
+    createdAt
+  }
+}
+
+query PublicUser($id: ID!) {
+  publicUser(id: $id) {
+    id
+    displayName
+    bio
+    skills
+    avatarUrl
+    githubUrl
+  }
+}
+
+mutation Register(
+  $email: String!
+  $password: String!
+  $displayName: String!
+  $captchaToken: String
+) {
+  register(
+    email: $email
+    password: $password
+    displayName: $displayName
+    captchaToken: $captchaToken
+  ) {
+    user {
+      id
+      email
+      displayName
+      emailVerified
+      isSuperadmin
+    }
+  }
+}
+
+mutation Login($email: String!, $password: String!, $captchaToken: String) {
+  login(email: $email, password: $password, captchaToken: $captchaToken) {
+    user {
+      id
+      email
+      displayName
+      emailVerified
+      isSuperadmin
+    }
+  }
+}
+
+mutation Logout {
+  logout
+}
+
+mutation LogoutAll {
+  logoutAll
+}
+
+mutation UpdateProfile(
+  $displayName: String
+  $bio: String
+  $skills: [String!]
+  $linkedInUrl: String
+  $githubUrl: String
+  $twitterUrl: String
+) {
+  updateProfile(
+    displayName: $displayName
+    bio: $bio
+    skills: $skills
+    linkedInUrl: $linkedInUrl
+    githubUrl: $githubUrl
+    twitterUrl: $twitterUrl
+  ) {
+    id
+    displayName
+    bio
+    skills
+    avatarUrl
+    linkedInUrl
+    githubUrl
+    twitterUrl
+    emailVerified
+  }
+}
+
+mutation RequestEmailVerificationCode($email: String!) {
+  requestEmailVerificationCode(email: $email) {
+    ok
+    challengeId
+    retryAfterSeconds
+    nextRequestAt
+  }
+}
+
+mutation VerifyEmailCode($challengeId: ID!, $code: String!) {
+  verifyEmailCode(challengeId: $challengeId, code: $code)
+}
+
+mutation RequestPasswordResetCode($email: String!) {
+  requestPasswordResetCode(email: $email) {
+    ok
+    challengeId
+    retryAfterSeconds
+    nextRequestAt
+  }
+}
+
+mutation SetLastUsedOrganization($orgId: ID!) {
+  setLastUsedOrganization(orgId: $orgId)
+}
+
+mutation InitiateOAuth($provider: OAuthProvider!) {
+  initiateOAuth(provider: $provider) {
+    authorizationUrl
+    state
+  }
+}
+
+# ─── Account security surface (§18.6) ────────────────────────────────────────
+#
+# Every operation below was already in the backend schema and unreachable from the UI. The
+# app told users "the backend does not expose an individual-device list" while `mySessions`
+# had been shipped and deployed.
+
+query MySessions {
+  mySessions {
+    # A digest, never the session token itself. Safe to render and to pass to revokeSession.
+    reference
+    current
+    createdAt
+    lastSeenAt
+    expiresAt
+    # Coarse, derived server-side. Never the raw user agent or IP.
+    clientLabel
+    networkLabel
+  }
+}
+
+query MyLoginMethods {
+  myLoginMethods {
+    hasPassword
+    providers {
+      provider
+      linkedAt
+    }
+    # False when removing any single method would strand the account. The UI disables
+    # unlink on this rather than discovering LAST_LOGIN_METHOD after the fact.
+    canUnlinkProvider
+  }
+}
+
+mutation ChangePassword($currentPassword: String!, $newPassword: String!) {
+  changePassword(currentPassword: $currentPassword, newPassword: $newPassword)
+}
+
+mutation RevokeSession($reference: ID!) {
+  revokeSession(reference: $reference)
+}
+
+mutation RequestEmailChange($newEmail: String!, $currentPassword: String) {
+  requestEmailChange(newEmail: $newEmail, currentPassword: $currentPassword) {
+    ok
+    expiresAt
+    # Masked, so the UI can confirm where the code went without echoing the address.
+    pendingEmailHint
+  }
+}
+
+mutation ConfirmEmailChange($challengeId: ID!, $code: String!) {
+  confirmEmailChange(challengeId: $challengeId, code: $code) {
+    id
+    email
+    emailVerified
+    pendingEmailHint
+  }
+}
+
+mutation LinkOAuthProvider($provider: OAuthProvider!, $currentPassword: String) {
+  linkOAuthProvider(provider: $provider, currentPassword: $currentPassword) {
+    authorizationUrl
+  }
+}
+
+mutation UnlinkOAuthProvider($provider: OAuthProvider!, $currentPassword: String) {
+  unlinkOAuthProvider(provider: $provider, currentPassword: $currentPassword) {
+    hasPassword
+    providers {
+      provider
+      linkedAt
+    }
+    canUnlinkProvider
+  }
+}
+
+mutation RequestAccountDeletion($reason: String, $currentPassword: String) {
+  requestAccountDeletion(reason: $reason, currentPassword: $currentPassword) {
+    pending
+    requestedAt
+    # The grace window. Shown so "you can still cancel until X" is a fact, not a promise.
+    scheduledFor
+  }
+}
+
+mutation CancelAccountDeletion {
+  cancelAccountDeletion
+}

@@ -1,0 +1,4 @@
+[test]
+# Applied before any test module loads. See the file for why each default exists — in short,
+# it removes third-party network calls from the suite without changing what is proven.
+preload = ["./test/setup/testEnv.ts"]

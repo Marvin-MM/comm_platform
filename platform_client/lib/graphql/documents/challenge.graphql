@@ -1,0 +1,186 @@
+fragment ChallengeFields on Challenge {
+  id
+  orgId
+  title
+  slug
+  description
+  administrativeStatus
+  operationalPhase
+  visibility
+  timezone
+  registrationMode
+  registrationApprovalRequired
+  registrationOpensAt
+  registrationClosesAt
+  teamFormationOpensAt
+  teamFormationClosesAt
+  startsAt
+  endsAt
+  submissionDeadline
+  tags
+  allowMultipleTeams
+  resultsPublic
+  submissionsPublic
+  maxTeamSize
+  scheduleVersion
+  version
+  createdAt
+}
+
+query PublicChallenges(
+  $orgId: ID
+  $search: String
+  $tag: String
+  $tagsAny: [String!]
+  $administrativeStatus: ChallengeAdministrativeStatus
+  $startsAfter: DateTime
+  $startsBefore: DateTime
+  $endsAfter: DateTime
+  $endsBefore: DateTime
+  $registrationOpenOnly: Boolean
+  $submissionsOpenOnly: Boolean
+  $after: String
+  $first: Int
+) {
+  publicChallenges(
+    orgId: $orgId
+    search: $search
+    tag: $tag
+    tagsAny: $tagsAny
+    administrativeStatus: $administrativeStatus
+    startsAfter: $startsAfter
+    startsBefore: $startsBefore
+    endsAfter: $endsAfter
+    endsBefore: $endsBefore
+    registrationOpenOnly: $registrationOpenOnly
+    submissionsOpenOnly: $submissionsOpenOnly
+    after: $after
+    first: $first
+  ) {
+    edges {
+      cursor
+      node {
+        ...ChallengeFields
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+query Challenge($id: ID!) {
+  challenge(id: $id) {
+    ...ChallengeFields
+  }
+}
+
+query OrgChallenges($orgId: ID!, $after: String, $first: Int) {
+  orgChallenges(orgId: $orgId, after: $after, first: $first) {
+    edges {
+      cursor
+      node {
+        ...ChallengeFields
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+mutation CreateChallenge(
+  $orgId: ID!
+  $title: String!
+  $slug: String
+  $description: String
+) {
+  createChallenge(
+    orgId: $orgId
+    title: $title
+    slug: $slug
+    description: $description
+  ) {
+    ...ChallengeFields
+  }
+}
+
+mutation UpdateChallenge(
+  $orgId: ID!
+  $challengeId: ID!
+  $title: String
+  $description: String
+  $visibility: ChallengeVisibility
+  $timezone: String
+  $registrationMode: ChallengeRegistrationMode
+  $registrationApprovalRequired: Boolean
+  $registrationOpensAt: DateTime
+  $registrationClosesAt: DateTime
+  $teamFormationOpensAt: DateTime
+  $teamFormationClosesAt: DateTime
+  $startsAt: DateTime
+  $endsAt: DateTime
+  $submissionDeadline: DateTime
+  $tags: [String!]
+  $allowMultipleTeams: Boolean
+  $resultsPublic: Boolean
+  $submissionsPublic: Boolean
+  $maxTeamSize: Int
+) {
+  updateChallenge(
+    orgId: $orgId
+    challengeId: $challengeId
+    title: $title
+    description: $description
+    visibility: $visibility
+    timezone: $timezone
+    registrationMode: $registrationMode
+    registrationApprovalRequired: $registrationApprovalRequired
+    registrationOpensAt: $registrationOpensAt
+    registrationClosesAt: $registrationClosesAt
+    teamFormationOpensAt: $teamFormationOpensAt
+    teamFormationClosesAt: $teamFormationClosesAt
+    startsAt: $startsAt
+    endsAt: $endsAt
+    submissionDeadline: $submissionDeadline
+    tags: $tags
+    allowMultipleTeams: $allowMultipleTeams
+    resultsPublic: $resultsPublic
+    submissionsPublic: $submissionsPublic
+    maxTeamSize: $maxTeamSize
+  ) {
+    ...ChallengeFields
+  }
+}
+
+mutation PublishChallenge($orgId: ID!, $challengeId: ID!) {
+  publishChallenge(orgId: $orgId, challengeId: $challengeId) {
+    ...ChallengeFields
+  }
+}
+
+mutation PushChallengeDeadline(
+  $orgId: ID!
+  $challengeId: ID!
+  $newDeadline: DateTime!
+  $expectedVersion: Int!
+  $reason: String!
+) {
+  pushChallengeDeadline(
+    orgId: $orgId
+    challengeId: $challengeId
+    newDeadline: $newDeadline
+    expectedVersion: $expectedVersion
+    reason: $reason
+  ) {
+    ...ChallengeFields
+  }
+}
+
+mutation ArchiveChallenge($orgId: ID!, $challengeId: ID!) {
+  archiveChallenge(orgId: $orgId, challengeId: $challengeId) {
+    ...ChallengeFields
+  }
+}

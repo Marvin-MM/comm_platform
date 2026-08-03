@@ -1,0 +1,69 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: imp-postgres
+    environment:
+      POSTGRES_USER: imp
+      POSTGRES_PASSWORD: imp_secret
+      POSTGRES_DB: innovation_platform
+    ports:
+      - "${POSTGRES_PORT:-5435}:5432"
+    volumes:
+      - imp_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U imp -d innovation_platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis-cache:
+    image: redis:7-alpine
+    container_name: imp-redis-cache
+    command: ["redis-server", "--maxmemory-policy", "allkeys-lru", "--maxmemory", "256mb"]
+    ports:
+      - "${REDIS_CACHE_PORT:-6382}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis-queue:
+    image: redis:7-alpine
+    container_name: imp-redis-queue
+    command: ["redis-server", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "${REDIS_QUEUE_PORT:-6383}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis-session:
+    image: redis:7-alpine
+    container_name: imp-redis-session
+    command: ["redis-server", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "${REDIS_SESSION_PORT:-6384}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Distributed GraphQL SSE pub/sub (dedicated keyspace; noeviction for reliability)
+  redis-realtime:
+    image: redis:7-alpine
+    container_name: imp-redis-realtime
+    command: ["redis-server", "--maxmemory-policy", "noeviction", "--maxmemory", "256mb"]
+    ports:
+      - "${REDIS_REALTIME_PORT:-6385}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  imp_pg_data:

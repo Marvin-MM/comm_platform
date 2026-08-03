@@ -1,0 +1,83 @@
+# Judging aggregation policy (§26.2).
+#
+# Until these were wired up, every challenge published results under the hard-coded default
+# and `result-preparation.tsx` rendered `prepareResults.policy` as an opaque JSON blob — an
+# organizer could neither see nor change how scores were combined.
+
+fragment JudgingPolicyFields on JudgingPolicy {
+  id
+  roundId
+  versionNumber
+  status
+  method
+  trimFraction
+  minimumCompletedJudges
+  missingScoreTreatment
+  judgeNormalization
+  tieBreakSequence
+  decimalPlaces
+  disqualificationHandling
+  # Null means every ranked submission is a finalist.
+  finalistCount
+  # §25.2 — when active, judge-facing reads redact team identity server-side.
+  blindJudging
+  activatedAt
+  createdAt
+}
+
+query JudgingPolicy($orgId: ID!, $challengeId: ID!, $roundId: ID) {
+  judgingPolicy(orgId: $orgId, challengeId: $challengeId, roundId: $roundId) {
+    active {
+      ...JudgingPolicyFields
+    }
+    draft {
+      ...JudgingPolicyFields
+    }
+    # What preparation would apply right now — configured or the documented default. This is
+    # what the preview must show, not `active`, or a round with no policy looks unconfigured
+    # when it is in fact using well-defined defaults.
+    effective {
+      ...JudgingPolicyFields
+    }
+  }
+}
+
+mutation DefineJudgingPolicy(
+  $orgId: ID!
+  $challengeId: ID!
+  $roundId: ID
+  $method: JudgingMethod
+  $trimFraction: Float
+  $minimumCompletedJudges: Int
+  $missingScoreTreatment: MissingScoreTreatment
+  $judgeNormalization: JudgeNormalization
+  $tieBreakSequence: [TieBreakRule!]
+  $decimalPlaces: Int
+  $disqualificationHandling: DisqualificationHandling
+  $finalistCount: Int
+  $blindJudging: Boolean
+) {
+  defineJudgingPolicy(
+    orgId: $orgId
+    challengeId: $challengeId
+    roundId: $roundId
+    method: $method
+    trimFraction: $trimFraction
+    minimumCompletedJudges: $minimumCompletedJudges
+    missingScoreTreatment: $missingScoreTreatment
+    judgeNormalization: $judgeNormalization
+    tieBreakSequence: $tieBreakSequence
+    decimalPlaces: $decimalPlaces
+    disqualificationHandling: $disqualificationHandling
+    finalistCount: $finalistCount
+    blindJudging: $blindJudging
+  ) {
+    ...JudgingPolicyFields
+  }
+}
+
+mutation ActivateJudgingPolicy($orgId: ID!, $policyId: ID!, $reason: String) {
+  activateJudgingPolicy(orgId: $orgId, policyId: $policyId, reason: $reason) {
+    ...JudgingPolicyFields
+  }
+}

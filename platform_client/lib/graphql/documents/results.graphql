@@ -1,0 +1,107 @@
+query PublishedResultSnapshot($orgId: ID!, $challengeId: ID!) {
+  publishedResultSnapshot(orgId: $orgId, challengeId: $challengeId) {
+    id
+    orgId
+    challengeId
+    versionNumber
+    status
+    generatedAt
+    publishedAt
+    publishedByUserId
+    reason
+    entries {
+      id
+      submissionId
+      rank
+      aggregateScore
+      judgeCount
+      disqualified
+    }
+  }
+}
+
+query ResultSnapshotVersions($orgId: ID!, $challengeId: ID!) {
+  resultSnapshotVersions(orgId: $orgId, challengeId: $challengeId) {
+    id
+    versionNumber
+    status
+    generatedAt
+    publishedAt
+    reason
+  }
+}
+
+query ResultSnapshot($orgId: ID!, $snapshotId: ID!) {
+  resultSnapshot(orgId: $orgId, snapshotId: $snapshotId) {
+    id
+    orgId
+    challengeId
+    versionNumber
+    status
+    generatedAt
+    publishedAt
+    publishedByUserId
+    reason
+    entries {
+      id
+      submissionId
+      rank
+      aggregateScore
+      judgeCount
+      disqualified
+    }
+  }
+}
+
+query PrepareResults($orgId: ID!, $challengeId: ID!) {
+  prepareResults(orgId: $orgId, challengeId: $challengeId) {
+    ready
+    issues {
+      code
+      message
+      assignmentId
+      submissionId
+    }
+    policy
+    rubricSnapshot
+    rubricId
+    roundId
+    entries {
+      submissionId
+      rank
+      aggregateScore
+      judgeCount
+      disqualified
+      tieBreakData
+    }
+  }
+}
+
+mutation PublishResultSnapshot(
+  $orgId: ID!
+  $challengeId: ID!
+  $reason: String
+) {
+  publishResultSnapshot(
+    orgId: $orgId
+    challengeId: $challengeId
+    reason: $reason
+  ) {
+    published
+    snapshotId
+    versionNumber
+  }
+}
+
+subscription ChallengeRealtime($challengeId: ID!) {
+  challengeRealtime(challengeId: $challengeId) {
+    type
+    sequence
+    orgId
+    challengeId
+    entityType
+    entityId
+    payload
+    occurredAt
+  }
+}

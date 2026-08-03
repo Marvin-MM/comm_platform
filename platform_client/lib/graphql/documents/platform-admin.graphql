@@ -1,0 +1,48 @@
+# Platform staff operations (§28).
+#
+# All three were in the schema and unreachable: there was no superadmin user-management
+# surface at all, so §20.3 erasure could not be serviced for a user who could not do it
+# themselves.
+
+mutation AdminRevokeUserSessions($userId: ID!, $reason: String!) {
+  adminRevokeUserSessions(userId: $userId, reason: $reason)
+}
+
+mutation PseudonymizeUser($userId: ID!, $reason: String!) {
+  pseudonymizeUser(userId: $userId, reason: $reason)
+}
+
+mutation CloseOrganization($orgId: ID!, $reason: String!) {
+  closeOrganization(orgId: $orgId, reason: $reason) {
+    id
+    name
+    slug
+    status
+    closedAt
+  }
+}
+
+query ChallengeDeadlineChangePreview(
+  $orgId: ID!
+  $challengeId: ID!
+  $newDeadline: DateTime!
+) {
+  challengeDeadlineChangePreview(
+    orgId: $orgId
+    challengeId: $challengeId
+    newDeadline: $newDeadline
+  ) {
+    currentDeadline
+    proposedDeadline
+    timezone
+    deltaMinutes
+    currentPhase
+    affectedParticipantCount
+    affectedDraftSubmissionCount
+    finalizedSubmissionCount
+    # Passed straight back as `expectedVersion`, so a concurrent edit between preview and
+    # commit is refused rather than silently overwritten.
+    scheduleVersion
+    warnings
+  }
+}

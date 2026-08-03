@@ -1,0 +1,99 @@
+query InvitationCodes($orgId: ID!, $after: String, $first: Int) {
+  invitationCodes(orgId: $orgId, after: $after, first: $first) {
+    edges {
+      cursor
+      node {
+        id
+        orgId
+        codePrefix
+        role
+        maxUses
+        usesCount
+        expiresAt
+        createdAt
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+query PendingDirectInvitations($orgId: ID!, $after: String, $first: Int) {
+  pendingDirectInvitations(orgId: $orgId, after: $after, first: $first) {
+    edges {
+      cursor
+      node {
+        id
+        orgId
+        email
+        role
+        expiresAt
+        createdAt
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+query CheckInvitationCode($code: String!) {
+  checkInvitationCode(code: $code) {
+    valid
+    orgName
+  }
+}
+
+mutation CreateInvitationCode(
+  $orgId: ID!
+  $maxUses: Int!
+  $expiresAt: DateTime
+  $role: OrgRole
+) {
+  createInvitationCode(
+    orgId: $orgId
+    maxUses: $maxUses
+    expiresAt: $expiresAt
+    role: $role
+  ) {
+    id
+    code
+    codePrefix
+  }
+}
+
+mutation RevokeInvitationCode($orgId: ID!, $codeId: ID!) {
+  revokeInvitationCode(orgId: $orgId, codeId: $codeId)
+}
+
+mutation RedeemInvitationCode($code: String!) {
+  redeemInvitationCode(code: $code) {
+    orgId
+    membershipId
+    alreadyMember
+  }
+}
+
+mutation SendDirectInvitation($orgId: ID!, $email: String!, $role: OrgRole) {
+  sendDirectInvitation(orgId: $orgId, email: $email, role: $role) {
+    id
+    email
+    role
+    expiresAt
+  }
+}
+
+mutation AcceptDirectInvitation($token: String!) {
+  acceptDirectInvitation(token: $token) {
+    orgId
+    membershipId
+    alreadyMember
+  }
+}
+
+mutation RevokeDirectInvitation($orgId: ID!, $invitationId: ID!) {
+  revokeDirectInvitation(orgId: $orgId, invitationId: $invitationId)
+}

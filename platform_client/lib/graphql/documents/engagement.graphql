@@ -1,0 +1,178 @@
+# Notifications, saved challenges and public challenge content.
+#
+# All of this is backend state rather than client state. A locally-computed unread count
+# would disagree between tabs and reset on reload; a browser-only saved list would vanish on
+# a device change.
+
+# ─── Notifications (§16 header indicator, §19 needs-attention) ───────────────
+
+query MyNotifications(
+  $after: String
+  $first: Int
+  $unreadOnly: Boolean
+  $category: NotificationCategory
+) {
+  myNotifications(
+    after: $after
+    first: $first
+    unreadOnly: $unreadOnly
+    category: $category
+  ) {
+    edges {
+      cursor
+      node {
+        id
+        orgId
+        challengeId
+        category
+        title
+        body
+        # Always a relative path — the server refuses anything absolute, so this can be
+        # navigated to without an allowlist here.
+        linkPath
+        readAt
+        createdAt
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    # Account-wide, not page-scoped: it drives the header badge, which knows nothing about
+    # which page of the feed is open.
+    unreadCount
+  }
+}
+
+query UnreadNotificationCount {
+  unreadNotificationCount
+}
+
+mutation MarkNotificationRead($notificationId: ID!) {
+  markNotificationRead(notificationId: $notificationId) {
+    # Authoritative count after the change, so the badge is never decremented locally and
+    # allowed to drift.
+    unreadCount
+  }
+}
+
+mutation MarkAllNotificationsRead {
+  markAllNotificationsRead
+}
+
+# ─── Saved challenges (§15.2 Discover) ───────────────────────────────────────
+
+query SavedChallenges($after: String, $first: Int) {
+  savedChallenges(after: $after, first: $first) {
+    id
+    challengeId
+    createdAt
+    # Null when the challenge stopped being visible after it was saved — unpublished, or its
+    # organization closed. The card renders as unavailable rather than the query failing.
+    challenge {
+      id
+      orgId
+      title
+      slug
+      description
+      operationalPhase
+      administrativeStatus
+      submissionDeadline
+      timezone
+    }
+  }
+}
+
+mutation SaveChallenge($challengeId: ID!) {
+  saveChallenge(challengeId: $challengeId)
+}
+
+mutation UnsaveChallenge($challengeId: ID!) {
+  unsaveChallenge(challengeId: $challengeId)
+}
+
+# ─── Public challenge content (§17.4) ────────────────────────────────────────
+
+query ChallengePrizes($challengeId: ID!) {
+  challengePrizes(challengeId: $challengeId) {
+    id
+    trackId
+    rank
+    title
+    description
+    valueLabel
+    position
+  }
+}
+
+query ChallengeFaqs($challengeId: ID!) {
+  challengeFaqs(challengeId: $challengeId) {
+    id
+    question
+    answer
+    position
+  }
+}
+
+mutation UpsertChallengePrize(
+  $orgId: ID!
+  $challengeId: ID!
+  $prizeId: ID
+  $trackId: ID
+  $rank: Int
+  $title: String
+  $description: String
+  $valueLabel: String
+  $position: Int
+) {
+  upsertChallengePrize(
+    orgId: $orgId
+    challengeId: $challengeId
+    prizeId: $prizeId
+    trackId: $trackId
+    rank: $rank
+    title: $title
+    description: $description
+    valueLabel: $valueLabel
+    position: $position
+  ) {
+    id
+    trackId
+    rank
+    title
+    description
+    valueLabel
+    position
+  }
+}
+
+mutation DeleteChallengePrize($orgId: ID!, $prizeId: ID!) {
+  deleteChallengePrize(orgId: $orgId, prizeId: $prizeId)
+}
+
+mutation UpsertChallengeFaq(
+  $orgId: ID!
+  $challengeId: ID!
+  $faqId: ID
+  $question: String
+  $answer: String
+  $position: Int
+) {
+  upsertChallengeFaq(
+    orgId: $orgId
+    challengeId: $challengeId
+    faqId: $faqId
+    question: $question
+    answer: $answer
+    position: $position
+  ) {
+    id
+    question
+    answer
+    position
+  }
+}
+
+mutation DeleteChallengeFaq($orgId: ID!, $faqId: ID!) {
+  deleteChallengeFaq(orgId: $orgId, faqId: $faqId)
+}

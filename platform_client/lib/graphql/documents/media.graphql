@@ -1,0 +1,91 @@
+mutation CreateMediaUploadIntent($orgId: ID!, $submissionId: ID!) {
+  createMediaUploadIntent(orgId: $orgId, submissionId: $submissionId) {
+    intentId
+    expiresAt
+    upload {
+      cloudName
+      apiKey
+      timestamp
+      publicId
+      folder
+      signature
+      eager
+      resourceType
+      allowedFormats
+      maxFileSize
+    }
+  }
+}
+
+mutation CompleteMediaUpload(
+  $intentId: ID!
+  $publicId: String!
+  $version: Int!
+  $signature: String!
+) {
+  completeMediaUpload(
+    intentId: $intentId
+    publicId: $publicId
+    version: $version
+    signature: $signature
+  ) {
+    assetId
+    secureUrl
+  }
+}
+
+mutation FinalizeSubmission(
+  $orgId: ID!
+  $submissionId: ID!
+  $reason: String
+) {
+  finalizeSubmission(
+    orgId: $orgId
+    submissionId: $submissionId
+    reason: $reason
+  ) {
+    revisionId
+    submissionId
+    revisionNumber
+    status
+    submittedAt
+    submittedByUserId
+    submissionType
+    snapshot
+    rosterSnapshot
+    reason
+  }
+}
+
+query SubmissionReceipt(
+  $orgId: ID!
+  $submissionId: ID!
+  $revisionNumber: Int
+) {
+  submissionReceipt(
+    orgId: $orgId
+    submissionId: $submissionId
+    revisionNumber: $revisionNumber
+  ) {
+    revisionId
+    submissionId
+    revisionNumber
+    status
+    submittedAt
+    submittedByUserId
+    submissionType
+    snapshot
+    rosterSnapshot
+    reason
+  }
+}
+
+mutation ReopenSubmission(
+  $orgId: ID!
+  $submissionId: ID!
+  $reason: String!
+) {
+  reopenSubmission(orgId: $orgId, submissionId: $submissionId, reason: $reason) {
+    status
+  }
+}

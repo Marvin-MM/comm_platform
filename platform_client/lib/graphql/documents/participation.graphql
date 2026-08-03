@@ -1,0 +1,277 @@
+query MyChallengeRegistrations {
+  myChallengeRegistrations {
+    id
+    orgId
+    challengeId
+    userId
+    status
+    registrationAnswers
+    termsVersion
+    termsId
+    formVersionId
+    submittedAt
+    decidedAt
+    createdAt
+  }
+}
+
+query ChallengeRegistrations(
+  $orgId: ID!
+  $challengeId: ID!
+  $status: RegistrationStatus
+) {
+  challengeRegistrations(
+    orgId: $orgId
+    challengeId: $challengeId
+    status: $status
+  ) {
+    id
+    orgId
+    challengeId
+    userId
+    status
+    # The reviewer is approving or rejecting an application, so they have to be able to read
+    # it. Without these the decision screen showed a name, a status and two dates — an
+    # organizer was deciding on applications whose answers they could not see.
+    registrationAnswers
+    termsVersion
+    termsId
+    formVersionId
+    submittedAt
+    decidedAt
+    createdAt
+  }
+}
+
+query ChallengeParticipants($orgId: ID!, $challengeId: ID!) {
+  challengeParticipants(orgId: $orgId, challengeId: $challengeId) {
+    id
+    orgId
+    challengeId
+    userId
+    registrationId
+    status
+    joinedAt
+  }
+}
+
+query ChallengeRounds($orgId: ID!, $challengeId: ID!) {
+  challengeRounds(orgId: $orgId, challengeId: $challengeId) {
+    id
+    orgId
+    challengeId
+    sequence
+    name
+    submissionOpensAt
+    submissionClosesAt
+    judgingOpensAt
+    judgingClosesAt
+    plannedResultsAt
+    version
+  }
+}
+
+query ChallengeOperationalPhase($orgId: ID!, $challengeId: ID!) {
+  challengeOperationalPhase(orgId: $orgId, challengeId: $challengeId)
+}
+
+query ChallengeRegistrationConfiguration($challengeId: ID!) {
+  challengeRegistrationConfiguration(challengeId: $challengeId) {
+    challengeId
+    form {
+      id
+      versionNumber
+      status
+      eligibilityNotice
+      activatedAt
+      fields {
+        key
+        label
+        type
+        required
+        options
+        maximumLength
+      }
+    }
+    terms {
+      id
+      versionNumber
+      status
+      title
+      content
+      activatedAt
+    }
+  }
+}
+
+query ChallengePublishReadiness($orgId: ID!, $challengeId: ID!) {
+  challengePublishReadiness(orgId: $orgId, challengeId: $challengeId) {
+    ready
+    issues {
+      code
+      message
+      field
+    }
+  }
+}
+
+mutation RegisterForChallenge(
+  $challengeId: ID!
+  $termsId: ID!
+  $formVersionId: ID!
+  $answers: JSON
+) {
+  registerForChallenge(
+    challengeId: $challengeId
+    termsId: $termsId
+    formVersionId: $formVersionId
+    answers: $answers
+  ) {
+    registrationId
+    status
+    participantId
+  }
+}
+
+mutation ConfigureChallengeRegistration(
+  $orgId: ID!
+  $challengeId: ID!
+  $fields: [RegistrationFieldInput!]!
+  $eligibilityNotice: String
+  $termsTitle: String!
+  $termsContent: String!
+) {
+  configureChallengeRegistration(
+    orgId: $orgId
+    challengeId: $challengeId
+    fields: $fields
+    eligibilityNotice: $eligibilityNotice
+    termsTitle: $termsTitle
+    termsContent: $termsContent
+  ) {
+    challengeId
+    form {
+      id
+      versionNumber
+      status
+      eligibilityNotice
+      activatedAt
+      fields {
+        key
+        label
+        type
+        required
+        options
+        maximumLength
+      }
+    }
+    terms {
+      id
+      versionNumber
+      status
+      title
+      content
+      activatedAt
+    }
+  }
+}
+
+mutation CreateChallengeRound(
+  $orgId: ID!
+  $challengeId: ID!
+  $expectedChallengeVersion: Int!
+  $reason: String!
+  $round: ChallengeRoundScheduleInput!
+) {
+  createChallengeRound(
+    orgId: $orgId
+    challengeId: $challengeId
+    expectedChallengeVersion: $expectedChallengeVersion
+    reason: $reason
+    round: $round
+  ) {
+    id
+    orgId
+    challengeId
+    sequence
+    name
+    submissionOpensAt
+    submissionClosesAt
+    judgingOpensAt
+    judgingClosesAt
+    plannedResultsAt
+    version
+  }
+}
+
+mutation UpdateChallengeRound(
+  $orgId: ID!
+  $challengeId: ID!
+  $roundId: ID!
+  $expectedChallengeVersion: Int!
+  $expectedRoundVersion: Int!
+  $reason: String!
+  $round: ChallengeRoundScheduleInput!
+) {
+  updateChallengeRound(
+    orgId: $orgId
+    challengeId: $challengeId
+    roundId: $roundId
+    expectedChallengeVersion: $expectedChallengeVersion
+    expectedRoundVersion: $expectedRoundVersion
+    reason: $reason
+    round: $round
+  ) {
+    id
+    orgId
+    challengeId
+    sequence
+    name
+    submissionOpensAt
+    submissionClosesAt
+    judgingOpensAt
+    judgingClosesAt
+    plannedResultsAt
+    version
+  }
+}
+
+mutation DeleteChallengeRound(
+  $orgId: ID!
+  $challengeId: ID!
+  $roundId: ID!
+  $expectedChallengeVersion: Int!
+  $expectedRoundVersion: Int!
+  $reason: String!
+) {
+  deleteChallengeRound(
+    orgId: $orgId
+    challengeId: $challengeId
+    roundId: $roundId
+    expectedChallengeVersion: $expectedChallengeVersion
+    expectedRoundVersion: $expectedRoundVersion
+    reason: $reason
+  )
+}
+
+mutation WithdrawChallengeRegistration($challengeId: ID!) {
+  withdrawChallengeRegistration(challengeId: $challengeId)
+}
+
+mutation DecideChallengeRegistration(
+  $orgId: ID!
+  $registrationId: ID!
+  $decision: RegistrationStatus!
+  $reason: String
+) {
+  decideChallengeRegistration(
+    orgId: $orgId
+    registrationId: $registrationId
+    decision: $decision
+    reason: $reason
+  ) {
+    registrationId
+    status
+    participantId
+  }
+}

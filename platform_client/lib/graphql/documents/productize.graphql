@@ -1,0 +1,137 @@
+query ChallengeTracks($orgId: ID!, $challengeId: ID!) {
+  challengeTracks(orgId: $orgId, challengeId: $challengeId) {
+    id
+    orgId
+    challengeId
+    name
+    description
+    createdAt
+  }
+}
+
+query ExportJobStatus($exportId: ID!) {
+  exportJobStatus(exportId: $exportId) {
+    exportId
+    status
+    orgId
+    challengeId
+    errorMessage
+    updatedAt
+  }
+}
+
+mutation CreateChallengeTrack(
+  $orgId: ID!
+  $challengeId: ID!
+  $name: String!
+  $description: String
+) {
+  createChallengeTrack(
+    orgId: $orgId
+    challengeId: $challengeId
+    name: $name
+    description: $description
+  ) {
+    id
+    name
+    description
+    challengeId
+    createdAt
+  }
+}
+
+mutation UpdateChallengeTrack(
+  $orgId: ID!
+  $trackId: ID!
+  $name: String
+  $description: String
+) {
+  updateChallengeTrack(
+    orgId: $orgId
+    trackId: $trackId
+    name: $name
+    description: $description
+  ) {
+    id
+    name
+    description
+  }
+}
+
+mutation DeleteChallengeTrack($orgId: ID!, $trackId: ID!) {
+  deleteChallengeTrack(orgId: $orgId, trackId: $trackId)
+}
+
+mutation UpdateSubmission(
+  $orgId: ID!
+  $submissionId: ID!
+  $title: String
+  $summary: String
+  $techStack: [String!]
+  $repoUrl: String
+  $deckUrl: String
+  $demoVideoUrl: String
+  $trackId: ID
+  $adminOverride: Boolean
+) {
+  updateSubmission(
+    orgId: $orgId
+    submissionId: $submissionId
+    title: $title
+    summary: $summary
+    techStack: $techStack
+    repoUrl: $repoUrl
+    deckUrl: $deckUrl
+    demoVideoUrl: $demoVideoUrl
+    trackId: $trackId
+    adminOverride: $adminOverride
+  ) {
+    id
+    title
+    summary
+    techStack
+    repoUrl
+    deckUrl
+    demoVideoUrl
+    trackId
+    locked
+  }
+}
+
+mutation UpdateAnnouncement(
+  $orgId: ID!
+  $announcementId: ID!
+  $title: String
+  $body: String
+) {
+  updateAnnouncement(
+    orgId: $orgId
+    announcementId: $announcementId
+    title: $title
+    body: $body
+  ) {
+    id
+    title
+    body
+    createdAt
+  }
+}
+
+mutation DeleteAnnouncement($orgId: ID!, $announcementId: ID!) {
+  deleteAnnouncement(orgId: $orgId, announcementId: $announcementId)
+}
+
+mutation RemoveTeamMember($orgId: ID!, $teamId: ID!, $userId: ID!) {
+  removeTeamMember(orgId: $orgId, teamId: $teamId, userId: $userId)
+}
+
+mutation ExportPostEventData($orgId: ID!, $challengeId: ID) {
+  exportPostEventData(orgId: $orgId, challengeId: $challengeId) {
+    exportId
+    status
+    orgId
+    challengeId
+    errorMessage
+    updatedAt
+  }
+}

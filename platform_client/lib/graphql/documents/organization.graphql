@@ -1,0 +1,168 @@
+query PublicOrganizations($search: String, $after: String, $first: Int) {
+  publicOrganizations(search: $search, after: $after, first: $first) {
+    edges {
+      cursor
+      node {
+        id
+        name
+        slug
+        description
+        logoUrl
+        status
+        visibility
+        createdAt
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+query PublicOrganization($id: ID, $slug: String) {
+  publicOrganization(id: $id, slug: $slug) {
+    id
+    name
+    slug
+    description
+    logoUrl
+    status
+    visibility
+    createdAt
+  }
+}
+
+query Organization($id: ID!) {
+  organization(id: $id) {
+    id
+    name
+    slug
+    description
+    logoUrl
+    status
+    visibility
+    createdAt
+  }
+}
+
+query PendingOrganizations($after: String, $first: Int) {
+  pendingOrganizations(after: $after, first: $first) {
+    edges {
+      cursor
+      node {
+        id
+        name
+        slug
+        description
+        logoUrl
+        status
+        visibility
+        createdAt
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+query OrganizationMembers($orgId: ID!, $after: String, $first: Int) {
+  organizationMembers(orgId: $orgId, after: $after, first: $first) {
+    edges {
+      cursor
+      node {
+        id
+        orgId
+        userId
+        role
+        # `status` rather than the deprecated `active` boolean, which cannot distinguish
+        # INVITED from LEFT from REMOVED — three states the members screen has to tell
+        # apart. `MyMemberships` in the same file already selects the modern shape; the two
+        # had silently diverged.
+        status
+        version
+        joinedAt
+        leftAt
+        createdAt
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+mutation RegisterOrganization($name: String!, $slug: String, $description: String) {
+  registerOrganization(name: $name, slug: $slug, description: $description) {
+    id
+    name
+    slug
+    description
+    status
+    visibility
+  }
+}
+
+mutation ActivateOrganization($orgId: ID!, $reason: String) {
+  activateOrganization(orgId: $orgId, reason: $reason) {
+    id
+    status
+  }
+}
+
+mutation RejectOrganization($orgId: ID!, $reason: String) {
+  rejectOrganization(orgId: $orgId, reason: $reason) {
+    id
+    status
+  }
+}
+
+mutation SuspendOrganization($orgId: ID!, $reason: String) {
+  suspendOrganization(orgId: $orgId, reason: $reason) {
+    id
+    status
+  }
+}
+
+mutation UpdateOrganization(
+  $orgId: ID!
+  $name: String
+  $description: String
+  $logoUrl: String
+  $visibility: OrgVisibility
+) {
+  updateOrganization(
+    orgId: $orgId
+    name: $name
+    description: $description
+    logoUrl: $logoUrl
+    visibility: $visibility
+  ) {
+    id
+    name
+    slug
+    description
+    logoUrl
+    visibility
+    status
+  }
+}
+
+mutation ChangeMemberRole($orgId: ID!, $userId: ID!, $role: OrgRole!) {
+  changeMemberRole(orgId: $orgId, userId: $userId, role: $role) {
+    id
+    role
+    userId
+  }
+}
+
+mutation RemoveMember($orgId: ID!, $userId: ID!) {
+  removeMember(orgId: $orgId, userId: $userId)
+}
+
+mutation LeaveOrganization($orgId: ID!) {
+  leaveOrganization(orgId: $orgId)
+}

@@ -1,0 +1,551 @@
+query TeamsForChallenge(
+  $orgId: ID!
+  $challengeId: ID!
+  $after: String
+  $first: Int
+) {
+  teamsForChallenge(
+    orgId: $orgId
+    challengeId: $challengeId
+    after: $after
+    first: $first
+  ) {
+    edges {
+      cursor
+      node {
+        id
+        orgId
+        challengeId
+        name
+        slug
+        description
+        publicVisible
+        maxMembers
+        leadParticipantId
+        status
+        rosterLocked
+        version
+        roundId
+        trackId
+        createdAt
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+query SubmissionsForChallenge(
+  $orgId: ID!
+  $challengeId: ID!
+  $after: String
+  $first: Int
+) {
+  submissionsForChallenge(
+    orgId: $orgId
+    challengeId: $challengeId
+    after: $after
+    first: $first
+  ) {
+    edges {
+      cursor
+      node {
+        id
+        orgId
+        challengeId
+        teamId
+        trackId
+        title
+        summary
+        techStack
+        repoUrl
+        deckUrl
+        demoVideoUrl
+        status
+        version
+        currentRevisionNumber
+        locked
+        submittedAt
+        createdAt
+        track {
+          id
+          name
+        }
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+query Leaderboard($orgId: ID!, $challengeId: ID!) {
+  leaderboard(orgId: $orgId, challengeId: $challengeId) {
+    submissionId
+    totalScore
+    rank
+  }
+}
+
+query Announcements(
+  $orgId: ID!
+  $challengeId: ID
+  $after: String
+  $first: Int
+) {
+  announcements(
+    orgId: $orgId
+    challengeId: $challengeId
+    after: $after
+    first: $first
+  ) {
+    edges {
+      cursor
+      node {
+        id
+        orgId
+        challengeId
+        authorId
+        title
+        body
+        createdAt
+        author {
+          id
+          displayName
+          avatarUrl
+        }
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+query MySupportTickets($after: String, $first: Int) {
+  mySupportTickets(after: $after, first: $first) {
+    edges {
+      cursor
+      node {
+        id
+        type
+        title
+        description
+        status
+        createdAt
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+
+query OrgDashboard($orgId: ID!) {
+  orgDashboard(orgId: $orgId) {
+    memberCount
+    challengeCount
+    submissionCount
+    teamCount
+    engagementScore
+    computedAt
+    source
+  }
+}
+
+query TeamInvitations($orgId: ID!, $teamId: ID!) {
+  teamInvitations(orgId: $orgId, teamId: $teamId) {
+    id
+    orgId
+    teamId
+    invitedUserId
+    invitedEmail
+    status
+    expiresAt
+    acceptedAt
+    revokedAt
+    createdAt
+  }
+}
+
+query TeamJoinRequests($orgId: ID!, $teamId: ID!) {
+  teamJoinRequests(orgId: $orgId, teamId: $teamId) {
+    id
+    orgId
+    teamId
+    participantId
+    status
+    message
+    decidedAt
+    decidedByUserId
+    createdAt
+  }
+}
+
+query TeamRoster($orgId: ID!, $teamId: ID!) {
+  teamRoster(orgId: $orgId, teamId: $teamId) {
+    id
+    participantId
+    userId
+    role
+    status
+    version
+    joinedAt
+  }
+}
+
+query TeamSubmission($orgId: ID!, $teamId: ID!) {
+  teamSubmission(orgId: $orgId, teamId: $teamId) {
+    id
+    orgId
+    challengeId
+    teamId
+    trackId
+    title
+    summary
+    techStack
+    repoUrl
+    deckUrl
+    demoVideoUrl
+    status
+    version
+    currentRevisionNumber
+    locked
+    submittedAt
+    createdAt
+  }
+}
+
+mutation CreateTeam($orgId: ID!, $challengeId: ID!, $name: String!) {
+  createTeam(orgId: $orgId, challengeId: $challengeId, name: $name) {
+    team {
+      id
+      orgId
+      challengeId
+      name
+      slug
+      description
+      publicVisible
+      maxMembers
+      leadParticipantId
+      status
+      rosterLocked
+      version
+      roundId
+      trackId
+      createdAt
+    }
+  }
+}
+
+mutation TransferTeamLead($orgId: ID!, $teamId: ID!, $targetUserId: ID!) {
+  transferTeamLead(
+    orgId: $orgId
+    teamId: $teamId
+    targetUserId: $targetUserId
+  )
+}
+
+mutation CreateTeamInvitation(
+  $orgId: ID!
+  $teamId: ID!
+  $invitedUserId: ID
+  $invitedEmail: String
+  $expiresInHours: Int
+) {
+  createTeamInvitation(
+    orgId: $orgId
+    teamId: $teamId
+    invitedUserId: $invitedUserId
+    invitedEmail: $invitedEmail
+    expiresInHours: $expiresInHours
+  ) {
+    inviteToken
+    invitation {
+      id
+      orgId
+      teamId
+      invitedUserId
+      invitedEmail
+      status
+      expiresAt
+      createdAt
+    }
+  }
+}
+
+mutation RespondToTeamInvitation(
+  $invitationId: ID!
+  $inviteToken: String!
+  $response: String!
+) {
+  respondToTeamInvitation(
+    invitationId: $invitationId
+    inviteToken: $inviteToken
+    response: $response
+  ) {
+    id
+    orgId
+    challengeId
+    name
+    maxMembers
+  }
+}
+
+query MyScorecards($orgId: ID!, $challengeId: ID!) {
+  myScorecards(orgId: $orgId, challengeId: $challengeId) {
+    id
+    orgId
+    assignmentId
+    submissionId
+    rubricId
+    judgeUserId
+    status
+    overallComment
+    submittedAt
+    reopenedAt
+    version
+    updatedAt
+    criterionScores {
+      id
+      criterionId
+      score
+      comment
+      version
+      updatedAt
+    }
+  }
+}
+
+query ChallengeScorecards(
+  $orgId: ID!
+  $challengeId: ID!
+  $submissionId: ID
+) {
+  challengeScorecards(
+    orgId: $orgId
+    challengeId: $challengeId
+    submissionId: $submissionId
+  ) {
+    id
+    orgId
+    assignmentId
+    submissionId
+    rubricId
+    judgeUserId
+    status
+    overallComment
+    submittedAt
+    reopenedAt
+    version
+    updatedAt
+    criterionScores {
+      id
+      criterionId
+      score
+      comment
+      version
+      updatedAt
+    }
+  }
+}
+
+mutation RevokeTeamInvitation($orgId: ID!, $invitationId: ID!) {
+  revokeTeamInvitation(orgId: $orgId, invitationId: $invitationId)
+}
+
+mutation RequestToJoinTeam($orgId: ID!, $teamId: ID!, $message: String) {
+  requestToJoinTeam(orgId: $orgId, teamId: $teamId, message: $message) {
+    alreadyPending
+    request {
+      id
+      teamId
+      participantId
+      status
+      message
+      createdAt
+    }
+  }
+}
+
+mutation DecideTeamJoinRequest(
+  $orgId: ID!
+  $requestId: ID!
+  $decision: String!
+) {
+  decideTeamJoinRequest(
+    orgId: $orgId
+    requestId: $requestId
+    decision: $decision
+  ) {
+    id
+    teamId
+    participantId
+    status
+    decidedAt
+    decidedByUserId
+  }
+}
+
+mutation WithdrawTeamJoinRequest($orgId: ID!, $requestId: ID!) {
+  withdrawTeamJoinRequest(orgId: $orgId, requestId: $requestId)
+}
+
+mutation LeaveTeam($orgId: ID!, $teamId: ID!) {
+  leaveTeam(orgId: $orgId, teamId: $teamId)
+}
+
+mutation SetTeamRosterLock(
+  $orgId: ID!
+  $teamId: ID!
+  $locked: Boolean!
+  $expectedVersion: Int!
+  $reason: String!
+) {
+  setTeamRosterLock(
+    orgId: $orgId
+    teamId: $teamId
+    locked: $locked
+    expectedVersion: $expectedVersion
+    reason: $reason
+  ) {
+    id
+    orgId
+    challengeId
+    name
+    leadParticipantId
+    status
+    rosterLocked
+    version
+  }
+}
+
+mutation CreateSubmission(
+  $orgId: ID!
+  $teamId: ID!
+  $title: String!
+  $summary: String
+  $techStack: [String!]
+  $repoUrl: String
+  $deckUrl: String
+  $demoVideoUrl: String
+  $trackId: ID
+) {
+  createSubmission(
+    orgId: $orgId
+    teamId: $teamId
+    title: $title
+    summary: $summary
+    techStack: $techStack
+    repoUrl: $repoUrl
+    deckUrl: $deckUrl
+    demoVideoUrl: $demoVideoUrl
+    trackId: $trackId
+  ) {
+    id
+    teamId
+    trackId
+    title
+    summary
+    techStack
+    repoUrl
+    deckUrl
+    demoVideoUrl
+    locked
+    createdAt
+  }
+}
+
+mutation SubmitScore(
+  $orgId: ID!
+  $submissionId: ID!
+  $criterionId: ID!
+  $value: Float!
+  $comment: String
+) {
+  submitScore(
+    orgId: $orgId
+    submissionId: $submissionId
+    criterionId: $criterionId
+    value: $value
+    comment: $comment
+  )
+}
+
+mutation SubmitScorecard(
+  $orgId: ID!
+  $submissionId: ID!
+  $overallComment: String
+) {
+  submitScorecard(
+    orgId: $orgId
+    submissionId: $submissionId
+    overallComment: $overallComment
+  )
+}
+
+mutation DeclareJudgeConflict(
+  $orgId: ID!
+  $challengeId: ID!
+  $submissionId: ID
+  $reason: String!
+) {
+  declareJudgeConflict(
+    orgId: $orgId
+    challengeId: $challengeId
+    submissionId: $submissionId
+    reason: $reason
+  )
+}
+
+mutation ConfirmJudgeNoConflict(
+  $orgId: ID!
+  $challengeId: ID!
+  $submissionId: ID
+) {
+  confirmJudgeNoConflict(
+    orgId: $orgId
+    challengeId: $challengeId
+    submissionId: $submissionId
+  )
+}
+
+mutation CreateAnnouncement(
+  $orgId: ID!
+  $challengeId: ID
+  $title: String!
+  $body: String!
+) {
+  createAnnouncement(
+    orgId: $orgId
+    challengeId: $challengeId
+    title: $title
+    body: $body
+  ) {
+    id
+    title
+    body
+    challengeId
+    createdAt
+  }
+}
+
+mutation SubmitSupportTicket(
+  $type: String!
+  $title: String!
+  $description: String!
+) {
+  submitSupportTicket(type: $type, title: $title, description: $description) {
+    id
+    type
+    title
+    description
+    status
+    createdAt
+  }
+}
